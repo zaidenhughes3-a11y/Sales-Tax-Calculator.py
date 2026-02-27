@@ -1,0 +1,72 @@
+# sales_tax_calculator.py
+# Sales Tax Calculat
+
+def load_tax_rates(filename):
+    """Load tax rates from a file into a dictionary"""
+    tax_rates = {}
+    try:
+        with open(filename, "r") as file:
+            for line in file:
+                line = line.strip()
+                if line:  # skip empty lines
+                    state, rate = line.split(":")
+                    tax_rates[state.upper()] = float(rate)
+    except FileNotFoundError:
+        print("Error: Tax rates file not found.")
+    return tax_rates
+
+def get_state(tax_rates):
+    """Ask user for their state and return the tax rate"""
+    while True:
+        state = input("Enter your state abbreviation (e.g., NJ, NY, CA): ").upper()
+        if state in tax_rates:
+            return tax_rates[state]
+        else:
+            print("State not found. Please enter a valid state abbreviation.")
+
+def get_item_prices():
+    """Get prices of multiple items from the user"""
+    prices = []
+    while True:
+        price_input = input("Enter item price (or 'done' to finish): ")
+        if price_input.lower() == "done":
+            break
+        try:
+            price = float(price_input)
+            if price < 0:
+                print("Price cannot be negative. Try again.")
+                continue
+            prices.append(price)
+        except ValueError:
+            print("Invalid input. Please enter a number or 'done'.")
+    return prices
+
+def calculate_totals(prices, tax_rate):
+    """Calculate total tax and total cost"""
+    subtotal = sum(prices)
+    tax = subtotal * (tax_rate / 100)
+    total = subtotal + tax
+    return subtotal, tax, total
+
+def main():
+    print("=== Sales Tax Calculator ===")
+    
+    tax_rates = load_tax_rates("tax_rates.txt")
+    if not tax_rates:
+        return  # exit if file not found or empty
+
+    tax_rate = get_state(tax_rates)
+    prices = get_item_prices()
+
+    if not prices:
+        print("No items entered. Exiting program.")
+        return
+
+    subtotal, tax, total = calculate_totals(prices, tax_rate)
+
+    print(f"\nSubtotal: ${subtotal:.2f}")
+    print(f"Sales Tax ({tax_rate}%): ${tax:.2f}")
+    print(f"Total: ${total:.2f}")
+
+if __name__ == "__main__":
+    main()
